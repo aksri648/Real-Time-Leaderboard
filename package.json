@@ -1,0 +1,23 @@
+{
+  "name": "redis-leaderboard",
+  "version": "2.0.0",
+  "description": "Real-time leaderboard backend with Redis sorted sets and Express",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "seed": "node src/seed.js",
+    "simulate": "node src/simulator.js",
+    "run:all": "npm run seed && concurrently \"npm run start\" \"npm run simulate\""
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "ioredis": "^5.4.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "nodemon": "^3.1.4"
+  }
+}

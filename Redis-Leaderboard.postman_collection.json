@@ -1,0 +1,297 @@
+{
+  "info": {
+    "_postman_id": "9e72bd77-ff6f-4f3d-80a8-5f2e9d4971d6",
+    "name": "Redis Leaderboard API",
+    "description": "Postman collection for the current Redis leaderboard API.\n\nSetup:\n1. Start Redis\n2. Run npm install\n3. Run npm run seed\n4. Run npm start\n\nBase URL is controlled by {{baseUrl}}",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "DragonSlayer99",
+      "type": "string"
+    },
+    {
+      "key": "unknownUsername",
+      "value": "GhostPlayer",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Checks API and Redis connectivity."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"ok\",\n  \"redis\": \"connected\",\n  \"version\": \"7.2.5\",\n  \"timestamp\": \"2026-02-28T10:00:00.000Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leaderboard Read",
+      "item": [
+        {
+          "name": "GET /api/leaderboard (top default)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/leaderboard"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"total\": 20,\n  \"showing\": 10,\n  \"leaderboard\": [\n    {\n      \"rank\": 1,\n      \"username\": \"DragonSlayer99\",\n      \"score\": 982450\n    },\n    {\n      \"rank\": 2,\n      \"username\": \"NightHawkX\",\n      \"score\": 874320\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/leaderboard?limit=5",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/leaderboard?limit=5"
+          }
+        },
+        {
+          "name": "GET /api/leaderboard?from=11&to=20",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/leaderboard?from=11&to=20"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"from\": 11,\n  \"to\": 20,\n  \"leaderboard\": [\n    {\n      \"rank\": 11,\n      \"username\": \"QuantumKnight\",\n      \"score\": 278640\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/leaderboard/score-range?min=100000&max=500000",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/leaderboard/score-range?min=100000&max=500000"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Player",
+      "item": [
+        {
+          "name": "GET /api/leaderboard/player/{{username}}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/leaderboard/player/{{username}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"player\": {\n    \"username\": \"DragonSlayer99\",\n    \"rank\": 1,\n    \"score\": 982450,\n    \"country\": \"US\",\n    \"tier\": \"Legend\",\n    \"avatar\": \"dragon\",\n    \"joinedAt\": \"2026-02-28T10:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"success\": false,\n  \"error\": \"Player not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /api/leaderboard/player (create)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"NewPlayer\",\n  \"score\": 0,\n  \"country\": \"US\",\n  \"tier\": \"Iron\",\n  \"avatar\": \"rookie\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/leaderboard/player",
+            "description": "username is required. score defaults to 0 when omitted."
+          }
+        },
+        {
+          "name": "DELETE /api/leaderboard/player/{{username}}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/leaderboard/player/{{username}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Score",
+      "item": [
+        {
+          "name": "POST /api/leaderboard/score",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"DragonSlayer99\",\n  \"score\": 1000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/leaderboard/score",
+            "description": "Validation: username required, score required, score must be number >= 0"
+          },
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"success\": false,\n  \"error\": \"username and score required\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /api/leaderboard/increment (+)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"DragonSlayer99\",\n  \"amount\": 5000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/leaderboard/increment"
+          }
+        },
+        {
+          "name": "POST /api/leaderboard/increment (-)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"DragonSlayer99\",\n  \"amount\": -1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/leaderboard/increment",
+            "description": "Negative amount is allowed and decreases score."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "POST /api/leaderboard/reset",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/leaderboard/reset"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation and 404",
+      "item": [
+        {
+          "name": "GET missing player (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/leaderboard/player/{{unknownUsername}}"
+          }
+        },
+        {
+          "name": "POST /score invalid negative",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"DragonSlayer99\",\n  \"score\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/leaderboard/score"
+          }
+        },
+        {
+          "name": "GET unknown route",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doesnotexist"
+          }
+        }
+      ]
+    }
+  ]
+}
